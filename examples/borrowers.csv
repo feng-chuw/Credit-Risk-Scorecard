@@ -1,0 +1,4 @@
+Id,RevolvingUtilizationOfUnsecuredLines,age,NumberOfTime30-59DaysPastDueNotWorse,DebtRatio,MonthlyIncome,NumberOfOpenCreditLinesAndLoans,NumberOfTimes90DaysLate,NumberRealEstateLoansOrLines,NumberOfTime60-89DaysPastDueNotWorse,NumberOfDependents
+Example-A,0.18,42,0,0.32,5200,7,0,1,0,2
+Example-B,0.92,42,2,0.32,5200,7,1,1,0,2
+Example-C,0.5,37,1,0.45,,4,0,0,0,

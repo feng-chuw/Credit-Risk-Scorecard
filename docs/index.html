@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the performance of a two-year credit scorecard and inspect individual point contributions.">
+  <title>Credit Scorecard · Portfolio overview</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#overview" aria-label="Credit Scorecard home">
+      <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+        <path d="M1 27 10 9h7L8 27z" opacity=".45"/><path d="M10 27 22 3h7L17 27z" opacity=".78"/><path d="M19 27 28 9h7l-9 18z"/>
+      </svg>Credit Scorecard
+    </a>
+    <nav aria-label="Main">
+      <a href="#overview" data-icon="grid">Overview</a>
+      <a href="#simulator" data-icon="adjust">Score simulator</a>
+      <a href="#validation" data-icon="check">Validation</a>
+    </nav>
+    <button id="export" class="btn" data-icon="export">Export CSV</button>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Please enable JavaScript to explore the scorecard.</noscript>
+  <p id="error" role="alert" hidden></p>
+  <section id="overview" hidden>
+    <div class="intro">
+      <div><h1>Portfolio overview</h1><p class="context"></p></div>
+      <a class="btn primary" href="#simulator">Simulate a score <span data-icon="arrow"></span></a>
+    </div>
+    <div class="card stats" id="stats"></div>
+    <div class="overview-grid">
+      <article class="card chart-card">
+        <div class="head">
+          <div><h2>Cumulative gains</h2><p>Share of serious delinquencies captured</p></div>
+          <div class="key"><span>Scorecard</span><span class="dashed">Random</span></div>
+        </div>
+        <div id="gains" class="plot"></div>
+        <p class="axis">Share of profiles, highest risk first</p>
+      </article>
+      <article class="card highlight" id="focus-card">
+        <div class="overline"><span data-icon="target"></span> Risk concentration</div>
+        <div id="capture" class="big"></div>
+        <p id="capture-text" aria-live="polite"></p>
+        <div class="slider-header"><label for="cut">Top risk bands</label><output id="cut-label" for="cut"></output></div>
+        <input type="range" id="cut" min="1" step="1" value="1">
+        <div class="focus-stats" id="focus-stats"></div>
+      </article>
+    </div>
+    <article class="card panel">
+      <div class="head">
+        <div><h2>Risk bands</h2><p>Ordered by predicted risk, from highest to lowest</p></div>
+        <div class="toggle" id="mode"><button aria-pressed="true" data-icon="bars">Chart</button><button aria-pressed="false" data-icon="table">Table</button></div>
+      </div>
+      <div id="band-chart">
+        <div class="key"><span class="square">Observed</span><span class="dot">Predicted</span></div>
+        <div id="rates" class="plot"></div>
+        <p id="band-detail" class="note"></p>
+      </div>
+      <div class="scroll" id="band-table" hidden></div>
+    </article>
+  </section>
+  <section id="simulator" hidden>
+    <div class="intro">
+      <div><h1>Score simulator</h1><p id="sim-context"></p></div>
+      <button class="btn" id="reset" data-icon="reset">Reset profile</button>
+    </div>
+    <div id="compact-score" aria-hidden="true"></div>
+    <div class="sim-grid">
+      <article class="card panel inputs">
+        <div class="head"><h2>Borrower profile</h2><span class="tag">Fictional inputs</span></div>
+        <div class="toggle presets" aria-label="Example profile">
+          <button aria-pressed="true">Example A</button><button aria-pressed="false">Example B</button><button aria-pressed="false">Example C</button>
+        </div>
+        <div id="inputs"></div>
+        <p class="note">Enter past-due counts as the number of occurrences in the last two years. Check “Missing” to use the missing-value bin.</p>
+      </article>
+      <div class="right-stack">
+        <article class="card highlight score-card" aria-live="polite">
+          <div id="score-meter"></div>
+          <div class="estimate"><div class="overline">Two-year risk</div><div id="pd"></div>
+            <p>Estimated probability of serious delinquency</p>
+          </div>
+        </article>
+        <article class="card panel">
+          <div class="head"><div><h2>Point breakdown</h2><p id="math"></p></div></div>
+          <div id="contributions"></div>
+          <p class="note" id="scale-note"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section id="validation" hidden>
+    <div class="intro">
+      <div><h1>Model validation</h1><p class="context"></p></div>
+      <span class="tag" id="fold-tag"></span>
+    </div>
+    <div class="val-grid">
+      <article class="card panel">
+        <h2>Discrimination &amp; error</h2>
+        <p>Compare the fitted model with a constant-risk baseline.</p>
+        <div id="comparison" class="scroll"></div>
+        <p class="note">The baseline assigns the development event rate to every holdout profile. Lower Brier score and log loss indicate smaller errors.</p>
+      </article>
+      <article class="card panel">
+        <h2>Cross-validation</h2><p id="fold-summary"></p>
+        <div id="folds"></div>
+        <p class="note">Each fold refits binning, variable screening and regression. Identical cleaned profiles stay in the same fold.</p>
+      </article>
+      <article class="card panel">
+        <h2>Feature screening</h2><p>Information value on the development set</p>
+        <div id="features"></div>
+        <p class="note">IV measures the separation provided by a feature on its own. It does not measure joint model importance.</p>
+      </article>
+      <article class="card panel">
+        <h2>Score stability</h2><p id="stability"></p>
+        <div id="psi-table" class="scroll"></div>
+        <p class="note">This comparison uses a random grouped split. It cannot establish stability across economic cycles.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>Give Me Some Credit <b>·</b> WoE logistic regression</span><span>Research only. Do not use for lending decisions.</span></footer>
+<script src="snapshot.js"></script>
+<script src="scoring.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
